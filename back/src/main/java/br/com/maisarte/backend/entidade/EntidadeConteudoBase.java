@@ -1,6 +1,8 @@
 package br.com.maisarte.backend.entidade;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.MappedSuperclass;
 
 @MappedSuperclass
@@ -16,6 +18,10 @@ public abstract class EntidadeConteudoBase {
 
     @Column(nullable = false)
     private boolean ativo = true;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status_moderacao", nullable = false, length = 20)
+    private StatusModeracao statusModeracao = StatusModeracao.PENDENTE;
 
     public String getFotoPrincipal() {
         return fotoPrincipal;
@@ -47,5 +53,13 @@ public abstract class EntidadeConteudoBase {
 
     public void setAtivo(boolean ativo) {
         this.ativo = ativo;
+    }
+
+    public StatusModeracao getStatusModeracao() {
+        return statusModeracao;
+    }
+
+    public void setStatusModeracao(StatusModeracao statusModeracao) {
+        this.statusModeracao = statusModeracao;
     }
 }

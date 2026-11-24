@@ -29,7 +29,7 @@ O Hibernate usa `ddl-auto: validate`: o schema precisa estar aplicado antes de i
 
 ## Banco de dados
 
-Os scripts de `0001` a `0007` estão em `supabase/migrations/`. O projeto não configura Flyway nem aplica migrations automaticamente; confira o estado do banco e use o processo de migração adotado pela equipe. Em especial, `0006_recriar_schema_java.sql` contém operações `DROP TABLE`, e `0007_preparar_curadoria_e_moderacao.sql` altera dados e políticas RLS. Não execute esses scripts sem confirmar o banco de destino e, quando aplicável, fazer backup. Consulte o [guia de API](./GUIA_API_E_INTEGRACAO_FRONTEND.md#9-banco-de-dados-e-migrations) para os detalhes e ressalvas.
+Os scripts de `0001` a `0008` estão em `supabase/migrations/`. O projeto não configura Flyway nem aplica migrations automaticamente; confira o estado do banco e use o processo de migração adotado pela equipe. Em especial, `0006_recriar_schema_java.sql` contém operações `DROP TABLE`, `0007_preparar_curadoria_e_moderacao.sql` altera dados, e `0008_aplicar_visibilidade_por_curadoria.sql` substitui policies RLS. Não execute esses scripts sem confirmar o banco de destino e, quando aplicável, fazer backup. Consulte o [guia de API](./GUIA_API_E_INTEGRACAO_FRONTEND.md#9-banco-de-dados-e-migrations) para os detalhes e ressalvas.
 
 Cada evento possui um endereço em texto obrigatório e pode estar associado a nenhum, um ou vários espaços culturais. A associação usa `evento_espaco_cultural`.
 
@@ -45,6 +45,12 @@ Para compilar e executar os testes:
 
 ```bash
 mvn verify
+```
+
+Os testes de policies RLS usam os papéis Supabase reais `anon` e `authenticated`. Com o Supabase local ativo, execute-os a partir de `back/`:
+
+```bash
+supabase test db
 ```
 
 ## Estado da API

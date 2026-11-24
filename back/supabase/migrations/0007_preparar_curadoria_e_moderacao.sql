@@ -92,32 +92,67 @@ create index if not exists idx_evento_ativo_moderacao
   on public.evento (ativo, status_moderacao);
 
 -- 5. Atualização das políticas de Row Level Security (RLS)
--- Garante que leituras públicas vejam registros ativos e aprovados (ou legados com verificado = true)
+-- A visibilidade pública depende somente de atividade e aprovação da curadoria.
 drop policy if exists "conteudo ativo pode ser lido publicamente" on public.perfil_artista;
 create policy "conteudo ativo pode ser lido publicamente"
   on public.perfil_artista for select
-  using (ativo = true and (status_moderacao = 'APROVADO' or verificado = true));
+  using (ativo = true and status_moderacao = 'APROVADO');
+
+drop policy if exists "bandas ativas podem ser lidas publicamente" on public.banda;
+create policy "bandas ativas podem ser lidas publicamente"
+  on public.banda for select
+  using (ativo = true and status_moderacao = 'APROVADO');
 
 drop policy if exists "espacos ativos podem ser lidos publicamente" on public.espaco_cultural;
 create policy "espacos ativos podem ser lidos publicamente"
   on public.espaco_cultural for select
-  using (ativo = true and (status_moderacao = 'APROVADO' or verificado = true));
+  using (ativo = true and status_moderacao = 'APROVADO');
+
+drop policy if exists "eventos ativos podem ser lidos publicamente" on public.evento;
+create policy "eventos ativos podem ser lidos publicamente"
+  on public.evento for select
+  using (ativo = true and status_moderacao = 'APROVADO');
+
+drop policy if exists "vinculos de conteudo ativo podem ser lidos publicamente"
+  on public.evento_espaco_cultural;
+create policy "vinculos de conteudo ativo podem ser lidos publicamente"
+  on public.evento_espaco_cultural for select
+  using (
+    exists (
+      select 1
+      from public.evento evento
+      where evento.id_evento = evento_espaco_cultural.id_evento
+        and evento.ativo = true
+        and evento.status_moderacao = 'APROVADO'
+    )
+    and exists (
+      select 1
+      from public.espaco_cultural espaco
+      where espaco.id_espaco_cultural = evento_espaco_cultural.id_espaco_cultural
+        and espaco.ativo = true
+        and espaco.status_moderacao = 'APROVADO'
+    )
+  );
 
 -- 6. Documentação das colunas via comentários no PostgreSQL
 comment on column public.perfil_artista.status_moderacao is 'Status do ciclo de curadoria: PENDENTE, APROVADO ou REJEITADO';
 comment on column public.perfil_artista.motivo_rejeicao is 'Justificativa do curador em caso de rejeição de conteúdo';
 comment on column public.perfil_artista.data_moderacao is 'Data e hora da avaliação realizada pelo curador';
+comment on column public.perfil_artista.verificado is 'Indicador legado de verificação, independente da curadoria e sem efeito na visibilidade pública';
 
 comment on column public.espaco_cultural.status_moderacao is 'Status do ciclo de curadoria: PENDENTE, APROVADO ou REJEITADO';
 comment on column public.espaco_cultural.motivo_rejeicao is 'Justificativa do curador em caso de rejeição de conteúdo';
 comment on column public.espaco_cultural.data_moderacao is 'Data e hora da avaliação realizada pelo curador';
+comment on column public.espaco_cultural.verificado is 'Indicador legado de verificação, independente da curadoria e sem efeito na visibilidade pública';
 
 comment on column public.evento.status_moderacao is 'Status do ciclo de curadoria: PENDENTE, APROVADO ou REJEITADO';
 comment on column public.evento.motivo_rejeicao is 'Justificativa do curador em caso de rejeição de conteúdo';
 comment on column public.evento.data_moderacao is 'Data e hora da avaliação realizada pelo curador';
+comment on column public.evento.verificado is 'Indicador legado de verificação, independente da curadoria e sem efeito na visibilidade pública';
 
 comment on column public.banda.status_moderacao is 'Status do ciclo de curadoria: PENDENTE, APROVADO ou REJEITADO';
 comment on column public.banda.motivo_rejeicao is 'Justificativa do curador em caso de rejeição de conteúdo';
 comment on column public.banda.data_moderacao is 'Data e hora da avaliação realizada pelo curador';
+comment on column public.banda.verificado is 'Indicador legado de verificação, independente da curadoria e sem efeito na visibilidade pública';
 
 commit;

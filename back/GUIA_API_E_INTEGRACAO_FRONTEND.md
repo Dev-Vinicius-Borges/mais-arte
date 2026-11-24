@@ -24,7 +24,7 @@ Os nomes de classes e pacotes próprios do projeto são em português. O ponto d
 - A API inicia como servidor HTTP Spring Boot; a porta padrão é `8080`.
 - As consultas são públicas e não exigem autenticação.
 - Os controllers de artistas, bandas, espaços culturais e eventos expõem somente `GET`. Rotas de escrita não estão disponíveis enquanto autenticação e autorização não forem implementadas.
-- Todas as consultas públicas nos repositórios filtram `ativo = true` e `verificado = true`. O backend ainda não mapeia os campos `status_moderacao`, `motivo_rejeicao` e `data_moderacao`; não trate `verificado` como decisão auditável de curadoria.
+- Todas as consultas públicas nos repositórios filtram `ativo = true` e `status_moderacao = APROVADO`. `verificado` é um indicador legado de verificação, separado da curadoria; não altera a visibilidade pública nem substitui o status de moderação.
 - Existe o serviço `ServicoBuscaCatalogo`, mas ainda não existe controller/endpoint REST para busca global.
 - Não há configuração de Flyway no `pom.xml`. As migrations ficam em `supabase/migrations/`; verifique o banco de destino e aplique-as pelo processo adotado pela equipe.
 
@@ -65,17 +65,17 @@ Base local: `http://localhost:8080`. Todas as rotas abaixo são `GET` e devolvem
 
 | Método | Caminho | Resposta | Observações |
 |---|---|---|---|
-| GET | `/api/artistas` | `ArtistaDto[]` | Lista artistas ativos e verificados |
-| GET | `/api/artistas/{id}` | `ArtistaDto` | Detalhe de artista ativo e verificado |
+| GET | `/api/artistas` | `ArtistaDto[]` | Lista artistas ativos e aprovados |
+| GET | `/api/artistas/{id}` | `ArtistaDto` | Detalhe de artista ativo e aprovado |
 | GET | `/api/artistas/destaques?limite=4` | `ArtistaDto[]` | Limite de 1 a 4; padrão 4 |
-| GET | `/api/bandas` | `BandaDto[]` | Lista bandas ativas e verificadas |
-| GET | `/api/bandas/{id}` | `BandaDto` | Detalhe de banda ativa e verificada |
+| GET | `/api/bandas` | `BandaDto[]` | Lista bandas ativas e aprovadas |
+| GET | `/api/bandas/{id}` | `BandaDto` | Detalhe de banda ativa e aprovada |
 | GET | `/api/bandas/pesquisa?termo={termo}&limite=10` | `BandaDto[]` | Busca de bandas; `limite` padrão 10 |
-| GET | `/api/espacos-culturais` | `EspacoCulturalDto[]` | Lista espaços ativos e verificados |
-| GET | `/api/espacos-culturais/{id}` | `EspacoCulturalDto` | Detalhe de espaço ativo e verificado |
+| GET | `/api/espacos-culturais` | `EspacoCulturalDto[]` | Lista espaços ativos e aprovados |
+| GET | `/api/espacos-culturais/{id}` | `EspacoCulturalDto` | Detalhe de espaço ativo e aprovado |
 | GET | `/api/espacos-culturais/destaques?limite=3` | `EspacoCulturalDto[]` | Limite de 1 a 3; padrão 3 |
-| GET | `/api/eventos` | `EventoDto[]` | Lista eventos ativos e verificados |
-| GET | `/api/eventos/{id}` | `EventoDto` | Detalhe de evento ativo e verificado |
+| GET | `/api/eventos` | `EventoDto[]` | Lista eventos ativos e aprovados |
+| GET | `/api/eventos/{id}` | `EventoDto` | Detalhe de evento ativo e aprovado |
 | GET | `/api/eventos/proximos?limite=4` | `EventoDto[]` | Eventos a partir de hoje, ordenados por data e hora; limite de 1 a 4, padrão 4 |
 
 Valores de `limite` fora dos intervalos dos destaques e eventos próximos retornam HTTP 400. A pesquisa de bandas usa paginação interna limitada ao valor informado, mas ainda não possui a mesma validação de faixa. Não envie um limite arbitrariamente alto.
@@ -97,10 +97,12 @@ Os campos são serializados em JSON com os nomes abaixo. Campos opcionais podem 
   "generosMusicais": ["MPB"],
   "fotoPrincipal": "https://exemplo/imagem.jpg",
   "reputacaoScore": 0.0,
-  "verificado": true,
+  "verificado": false,
   "ativo": true
 }
 ```
+
+`verificado` permanece nos DTOs por compatibilidade e representa a verificação do cadastro no fluxo legado; não representa aprovação de curadoria. Um conteúdo aprovado pode ter `verificado = false`, e esse campo nunca libera conteúdo pendente, rejeitado ou inativo.
 
 ### Banda — `BandaDto`
 
@@ -157,7 +159,7 @@ Em conectores reais:
 
 ## 7. Erros HTTP
 
-Para recurso inexistente/inativo/não verificado, o serviço lança `ErroRecursoNaoEncontrado`, tratado como HTTP 404. Erros de validação tratados pelo `ApiErrorHandler` retornam HTTP 400.
+Para recurso inexistente, inativo ou não aprovado, o serviço lança `ErroRecursoNaoEncontrado`, tratado como HTTP 404. Erros de validação tratados pelo `ApiErrorHandler` retornam HTTP 400.
 
 Formato dos erros cobertos por esse handler:
 
@@ -180,7 +182,7 @@ Antes de criar uma rota:
 2. Reaproveite um DTO existente ou crie um DTO explícito. Não exponha diretamente a entidade JPA.
 3. Coloque no controller somente a responsabilidade HTTP; delegue lógica e transações ao serviço.
 4. Adicione uma operação ao serviço e uma consulta ao repositório se o caso de uso precisar. Para JPQL, mantenha valores externos como parâmetros nomeados (`:termo`); não concatene entrada do usuário na query.
-5. Preserve filtros de visibilidade (`ativo = true` e `verificado = true`) em consultas públicas, inclusive busca, listagem, detalhe e destaques.
+5. Preserve filtros de visibilidade (`ativo = true` e `status_moderacao = APROVADO`) em consultas públicas, inclusive busca, listagem, detalhe e destaques. `verificado` é independente e não deve liberar conteúdo pendente ou rejeitado.
 6. Valide entrada e limites no servidor; não dependa de validação feita apenas pelo frontend.
 7. Teste o controller, a regra do serviço e a consulta pertinente. Para rotas HTTP, use `MockMvc` e confira status, corpo e casos de erro.
 
@@ -188,10 +190,13 @@ As rotas de escrita permanecem desabilitadas até que autenticação e autoriza�
 
 ## 9. Banco de dados e migrations
 
-O repositório contém migrations de `0001` a `0007`. Não as aplique às cegas:
+O repositório contém migrations de `0001` a `0008`. Não as aplique às cegas:
 
 - `0006_recriar_schema_java.sql` contém operações `DROP TABLE` e é destrutiva para tabelas existentes.
 - `0007_preparar_curadoria_e_moderacao.sql` adiciona campos de moderação e altera dados e políticas RLS; entre outras operações, transforma registros `verificado = true` em `APROVADO`.
-- A aplicação Java atual não mapeia os campos de moderação. As consultas Java usam `ativo` e `verificado`, enquanto regras RLS são administradas pelo PostgreSQL/Supabase e dependem da role efetiva usada na conexão JDBC.
+- `0008_aplicar_visibilidade_por_curadoria.sql` reaplica as políticas de visibilidade para bancos que já executaram a migration `0007`.
+- O acesso público exige `ativo = true` e `status_moderacao = 'APROVADO'`. `verificado` é um indicador legado independente, sem efeito na visibilidade.
+- Os testes RLS em `supabase/tests/0007_visibilidade_curadoria.sql` executam as verificações como os papéis Supabase `anon` e `authenticated`. Rode-os a partir de `back/` com `supabase test db`.
+- A aplicação Java mapeia `status_moderacao`; as regras RLS são administradas pelo PostgreSQL/Supabase e dependem da role efetiva usada na conexão JDBC.
 
 Confirme o estado e a role do banco de destino, faça backup quando aplicável e valide o schema antes de executar migrations. O `ddl-auto: validate` não substitui versionamento nem aplicação de migrations.

@@ -25,7 +25,7 @@ public class Evento extends EntidadeConteudoBase {
     @Column(name = "id_evento")
     private Long id;
 
-    @Column(name = "nome_evento", nullable = false, length = 150)
+    @Column(name = "nome_evento", nullable = false, columnDefinition = "text")
     private String nomeEvento;
 
     @Column(nullable = false, columnDefinition = "text")
@@ -40,10 +40,10 @@ public class Evento extends EntidadeConteudoBase {
     @Column(name = "hora_fim")
     private LocalTime horaFim;
 
-    @Column(name = "url_cartaz", length = 255)
+    @Column(name = "url_cartaz", columnDefinition = "text")
     private String urlCartaz;
 
-    @Column(name = "link_ingresso", length = 255)
+    @Column(name = "link_ingresso", columnDefinition = "text")
     private String linkIngresso;
 
     @Column(name = "preco_ingresso", nullable = false, precision = 10, scale = 2)

@@ -85,10 +85,12 @@ Funcionalidades que **não entram** nesta primeira fase:
 - Marketplace completo
 - Módulos avançados de monetização
 - Automação com IA para moderação
-- Regras regulatórias avançadas não obrigatórias no estágio atual
+- Implementação de recursos de proteção relacionados ao ECA Digital, até que escopo, requisitos aplicáveis e operação sejam validados
 - Expansões de alta complexidade sem validação de uso real
 
 > Novas ideias são bem-vindas, mas seguem o fluxo de priorização formal (Issue + Refinamento + Aprovação).
+>
+> O planejamento futuro relacionado a crianças e adolescentes está em [`docs/seguranca/eca-digital.md`](./docs/seguranca/eca-digital.md). A documentação não representa conformidade implementada nem parecer jurídico.
 
 ---
 
@@ -114,6 +116,8 @@ mais-arte/
 │   ├── 06-modelo-de-dados.md
 │   ├── 07-roadmap-mvp.md
 │   ├── 09-deploy.md
+│   ├── seguranca/
+│   │   └── eca-digital.md
 │   ├── adr/
 │   └── processo/
 ├── diagrams/
@@ -212,6 +216,7 @@ Toda contribuição com apoio de IA deve ser informada no PR conforme política 
 - **Fase 2:** Busca, filtros e dashboard inicial
 - **Fase 3:** Estabilização, testes e preparação de piloto
 - **Fase 4:** Evolução orientada por uso real
+- **Fase futura, sem prazo definido:** Avaliação e planejamento de salvaguardas para crianças e adolescentes, condicionados a validação jurídica, de produto, privacidade e capacidade operacional. Consulte [`docs/seguranca/eca-digital.md`](./docs/seguranca/eca-digital.md).
 
 ---
 
@@ -231,5 +236,6 @@ Leia os termos completos em [`LICENSE`](./LICENSE).
 
 | Versão | Data | Autor | Mudanças |
 | -------- | ------------ | ------- | ---------- |
+| 1.2.0 | 2026-11-29 | Equipe +Arte | Inclusão de referência ao plano futuro de ECA Digital e explicitação de que não há conformidade implementada. |
 | 1.1.0 | 2026-07-12 | Equipe +Arte | Inclusão de aviso legal explícito e atualização da seção de licença para regime proprietário. |
 | 1.0.0 | 2026-07-12 | Equipe +Arte | Criação do README inicial com governança, escopo MVP e fluxo de contribuição. |

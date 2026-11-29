@@ -5,7 +5,7 @@ on:
     branches: [ "main", "development" ]
   push:
     branches: [ "main", "development" ]
-
+ 
 jobs:
   validate-repo-structure:
     name: Validação da Estrutura do Repositório

@@ -63,15 +63,22 @@ export default function Page() {
                 <p className="w-11/12 m-auto text-neutral-400">Nenhum resultado encontrado.</p>
             )}
 
-            <section className="w-11/12 m-auto grid grid-cols-4 gap-12">
+            <section className="w-11/12 m-auto columns-4 gap-12">
                 {visiveis.map((c) => {
+                    let card;
                     if (c.tipo === "artista") {
-                        return <ArtistCard key={c.chave} nome={c.nome} tipos={c.tipos} endereco={c.endereco} imageUrl={c.imageUrl} />;
+                        card = <ArtistCard nome={c.nome} tipos={c.tipos} endereco={c.endereco} imageUrl={c.imageUrl} />;
+                    } else if (c.tipo === "espaco_cultural") {
+                        card = <EspacoCard nome={c.nome} tipos={c.tipos} endereco={c.endereco} imageUrl={c.imageUrl} />;
+                    } else {
+                        card = <EventCard nome={c.nome} endereco={c.endereco} imageUrl={c.imageUrl} />;
                     }
-                    if (c.tipo === "espaco_cultural") {
-                        return <EspacoCard key={c.chave} nome={c.nome} tipos={c.tipos} endereco={c.endereco} imageUrl={c.imageUrl} />;
-                    }
-                    return <EventCard key={c.chave} nome={c.nome} endereco={c.endereco} imageUrl={c.imageUrl} />;
+
+                    return (
+                        <div key={c.chave} className="mb-12 break-inside-avoid">
+                            {card}
+                        </div>
+                    );
                 })}
             </section>
 

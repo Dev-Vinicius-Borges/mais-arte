@@ -20,7 +20,7 @@ public class Artista extends EntidadeConteudoBase {
     @Column(name = "id_perfil_artista")
     private Long id;
 
-    @Column(name = "nome_artistico", length = 150)
+    @Column(name = "nome_artistico", columnDefinition = "text")
     private String nomeArtistico;
 
     @Column(name = "bio_profissional", columnDefinition = "text")

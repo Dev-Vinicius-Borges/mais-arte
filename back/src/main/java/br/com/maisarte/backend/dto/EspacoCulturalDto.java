@@ -1,6 +1,7 @@
 package br.com.maisarte.backend.dto;
 
 import br.com.maisarte.backend.entidade.EspacoCultural;
+import java.math.BigDecimal;
 import java.util.Map;
 
 public record EspacoCulturalDto(
@@ -13,7 +14,7 @@ public record EspacoCulturalDto(
         boolean publico,
         String endereco,
         String fotoPrincipal,
-        double reputacaoScore,
+        BigDecimal reputacaoScore,
         boolean verificado,
         boolean ativo
 ) {

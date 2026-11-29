@@ -14,14 +14,14 @@ Os nomes das classes, arquivos, pacotes e métodos próprios do projeto ficam em
 
 ## Configuração
 
-Defina os dados de conexão JDBC em `back/.env` (se houver um arquivo de exemplo no checkout, use-o como base) ou diretamente no ambiente:
+Copie `back/.env.example` para `back/.env` e substitua os valores pelos dados de conexão JDBC do Supabase (painel **Connect**). Para a URL, use o host, a porta e o banco informados pelo Supabase, no formato `jdbc:postgresql://HOST:PORTA/BANCO?sslmode=require`. Se usar o pooler de sessão, informe também o usuário indicado pelo Supabase. Como alternativa, defina as variáveis diretamente no ambiente:
 
 - `DATABASE_URL`
 - `DATABASE_USERNAME`
 - `DATABASE_PASSWORD`
 - `CORS_ALLOWED_ORIGINS` (padrão local: `http://localhost:3000`)
 
-O Spring carrega esse arquivo local se ele existir. Também é possível fornecer as três variáveis diretamente no ambiente. O `.env` é ignorado pelo Git e não deve conter credenciais versionadas.
+O Spring carrega esse arquivo local se ele existir. O `.env` é ignorado pelo Git e não deve conter credenciais versionadas.
 
 Para usar o PostgreSQL hospedado pelo Supabase, configure a URL JDBC e as credenciais do banco. `SUPABASE_URL` e chaves da API (publishable ou service role) não substituem as credenciais JDBC e não são usadas pelo backend Java.
 

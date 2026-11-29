@@ -1,0 +1,11 @@
+target/
+.env
+GUIA_BACKEND_MVP.md
+# Local editor settings
+/.vscode/
+/Projeto +Arte Curitiba/
+
+# One-off event data should not be committed
+/back/supabase/seed_eventos_curitiba_2025.sql
+.gitignore
+.gitignore back

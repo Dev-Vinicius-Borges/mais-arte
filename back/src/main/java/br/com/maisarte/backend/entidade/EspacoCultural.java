@@ -22,13 +22,13 @@ public class EspacoCultural extends EntidadeConteudoBase {
     @Column(name = "id_espaco_cultural")
     private Long id;
 
-    @Column(name = "nome_espaco", nullable = false, length = 150)
+    @Column(name = "nome_espaco", nullable = false, columnDefinition = "text")
     private String nomeEspaco;
 
     @Column(nullable = false, columnDefinition = "text")
     private String descricao;
 
-    @Column(length = 255)
+    @Column(columnDefinition = "text")
     private String site;
 
     @JdbcTypeCode(SqlTypes.JSON)

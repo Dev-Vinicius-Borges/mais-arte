@@ -20,7 +20,7 @@ public class Banda extends EntidadeConteudoBase {
     @Column(name = "id_banda")
     private Long id;
 
-    @Column(name = "nome_banda", nullable = false, length = 150)
+    @Column(name = "nome_banda", nullable = false, columnDefinition = "text")
     private String nomeBanda;
 
     @Column(nullable = false, columnDefinition = "text")

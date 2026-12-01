@@ -1,4 +1,10 @@
 {
+  "ignores": [
+    "**/.agents/**",
+    "**/node_modules/**",
+    "back/GUIA_API_E_INTEGRACAO_FRONTEND.md",
+    "docs/processo/padrao-de-commits.md"
+  ],
   "config": {
     "default": true,
 

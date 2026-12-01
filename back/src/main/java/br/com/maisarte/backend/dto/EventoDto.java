@@ -19,7 +19,7 @@ public record EventoDto(
         String endereco,
         List<Long> espacosCulturais,
         String fotoPrincipal,
-        double reputacaoScore,
+        BigDecimal reputacaoScore,
         boolean verificado,
         boolean ativo
 ) {

@@ -9,10 +9,12 @@ import EspacoCard from "@root/components/pages/busca/espaco-card";
 import SearchField from "@components/global/searchbar/input-search";
 import { cloneElement, useEffect, useState, type ChangeEvent } from "react";
 import FilterField from "@components/global/searchbar/input-filter";
-import { buscarArtista } from "../../service/integracao";
+import { listarArtistas } from "../../integrations/connectors/artistas";
+import type { artistaDto } from "../../integrations/types/artistaDto";
 
 export default function Page() {
     const [search, setSearch] = useState<string>("");
+    const [artistas, setArtistas] = useState<artistaDto[]>([]);
     const nomes =["Vinicius Borgtes", "Lucas Báhguets", "Caue Barbiado", "Vinicius Morrer"];
     const [nomeAleatorio] = useState(
         () => nomes[Math.floor(Math.random() * nomes.length)]);
@@ -24,21 +26,22 @@ export default function Page() {
     const cards = [
         <ArtistCard nome={nomeAleatorio} tipos={["Musica", "Dança"]} endereco="" key={0} />,
         <EventCard nome="Centralizar div" endereco="Rua HTML - 5" key={67} />,
-        <EspacoCard nome={nomeEspacoAleatorio} tipos={["Yuri", "Yaoi"]} endereco="Rua Baraão do Rio Preto - 67" key={69} />
+        <EspacoCard nome={nomeEspacoAleatorio} tipos={["Yuri", "Yaoi"]} endereco="Rua Baraão do Rio Preto - 67" key={69} />,
+        ...artistas.map((dado) => (
+            <ArtistCard nome={dado.nomeArtistico} endereco="" tipos={dado.generosMusicais} key={dado.id} />
+        )),
     ];
 
     const teste = async () => {
-        const dados = await buscarArtista();
-        dados.array.forEach((dado) => {
-            cards.push(<ArtistCard nome={dado.nome} endereco="" tipos={dado.generos_musicais} key={dado.id_pefil_artista}/>)
-        });
+        const resposta = await listarArtistas();
+        if (resposta.success) setArtistas(resposta.data);
     };
 
 
 
-    useEffect(()=>{
-        teste();
-    },[])
+    useEffect(() => {
+        void teste();
+    }, []);
 
     return (
         <main className="bg-surface-inverse">

@@ -23,7 +23,7 @@ jobs:
             "CONTRIBUTING.md"
             "CODE_OF_CONDUCT.md"
             "CODEOWNERS"
-            "markdownlint-cli2.jsonc"
+            ".markdownlint-cli2.jsonc"
             ".markdownlintignore"
             ".github/ISSUE_TEMPLATE/bug_report.yml"
             ".github/ISSUE_TEMPLATE/config.yml"

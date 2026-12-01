@@ -9,3 +9,5 @@ GUIA_BACKEND_MVP.md
 /back/supabase/seed_eventos_curitiba_2025.sql
 .gitignore
 .gitignore back
+node_modules/
+node_modules/
